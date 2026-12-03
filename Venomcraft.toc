@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: |cff4ade80Venomcraft|r |cffd4af37- Rogue Poison Suite|r
+## Notes: Slick Rogue poison tracker, one-click weapon coating HUD, missing-poison alerts, and faction/race-aware unlock guide for World of Warcraft: Forever.
+## Author: Chris & Antigravity
+## Version: 1.0.0
+## IconTexture: Interface\Icons\Trade_BrewPoison
+## SavedVariables: VenomcraftDB
+## SavedVariablesPerCharacter: VenomcraftCharDB
+
+Compat.lua
+Data.lua
+Core.lua
+UI_HUD.lua
+UI_Codex.lua
