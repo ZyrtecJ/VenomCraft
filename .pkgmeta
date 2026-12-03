@@ -1,0 +1,9 @@
+package-as: Venomcraft
+
+enable-nolib-creation: no
+
+ignore:
+  - .github
+  - .gitignore
+  - README.md
+  - LICENSE

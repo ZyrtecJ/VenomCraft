@@ -4,7 +4,20 @@ local ADDON_NAME, VC = ...
 local C = VC.Compat
 local D = VC.Data
 
-VC.VERSION = "1.0.0"
+local function GetAddonVersion()
+    local ver
+    if C_AddOns and C_AddOns.GetAddOnMetadata then
+        ver = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
+    elseif GetAddOnMetadata then
+        ver = GetAddOnMetadata(ADDON_NAME, "Version")
+    end
+    if not ver or ver == "" or ver:find("@project%-version@") then
+        return "1.0.0-dev"
+    end
+    return ver
+end
+
+VC.VERSION = GetAddonVersion()
 VC.isRogue = false
 VC.listeners = {}
 

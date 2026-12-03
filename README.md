@@ -51,7 +51,16 @@
 
 ## Installation
 
-### Option 1: Git Clone (Recommended)
+### Option 1: WowUp (Recommended — Automatic Updates)
+1. Open **WowUp** and select your **World of Warcraft: Forever** installation.
+2. Go to **Get Addons** → click **Install from URL**.
+3. Paste the repository URL:
+   ```text
+   https://github.com/ZyrtecJ/VenomCraft
+   ```
+4. Click **Import** → **Install**. WowUp reads the `release.json` attached to each GitHub Release and will notify/update Venomcraft automatically whenever a new version tag is published.
+
+### Option 2: Git Clone
 Clone directly into your World of Warcraft: Forever `Interface\AddOns` directory (adjust `forever` to `_forever_` if your client uses underscores):
 
 ```powershell
@@ -60,11 +69,21 @@ git clone https://github.com/ZyrtecJ/VenomCraft.git "C:\Program Files (x86)\Worl
 
 > **Important:** Make sure the addon folder inside `Interface\AddOns\` is named **`Venomcraft`** (matching `Venomcraft.toc`).
 
-### Option 2: Download ZIP
-1. Click **Code → Download ZIP** on this repository.
-2. Extract the archive and rename the extracted folder from `VenomCraft-main` to **`Venomcraft`**.
-3. Move the `Venomcraft` folder into `World of Warcraft\forever\Interface\AddOns\`.
-4. Launch World of Warcraft: Forever (or `/reload` if already logged in).
+### Option 3: Download Release ZIP
+1. Download the latest `Venomcraft-vX.X.X-forever.zip` from the [Releases](https://github.com/ZyrtecJ/VenomCraft/releases) page.
+2. Extract the `Venomcraft` folder into `World of Warcraft\forever\Interface\AddOns\`.
+3. Launch World of Warcraft: Forever (or `/reload` if already logged in).
+
+---
+
+## Publishing a New Release (For Maintainers)
+
+Releases are packaged automatically via GitHub Actions (`BigWigsMods/packager@v2`), which builds the clean `Venomcraft` ZIP and WowUp `release.json` whenever a `v*` tag is pushed:
+
+```powershell
+git tag -a v1.0.1 -m "Release v1.0.1"
+git push origin v1.0.1
+```
 
 ---
 
