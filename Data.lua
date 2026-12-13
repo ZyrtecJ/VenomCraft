@@ -40,12 +40,12 @@ D.POISON_FAMILIES = {
         color = { 0.35, 0.92, 0.48 },
         hex = "|cff59eb7a",
         ranks = {
-            { rank = 1, roman = "I",   name = "Instant Poison",     itemID = 6947,  enchantID = 323, spellID = 8681,  reqLevel = 20, reqSkill = 1,   reagents = "1x Dust of Decay, 1x Empty Vial" },
-            { rank = 2, roman = "II",  name = "Instant Poison II",  itemID = 6949,  enchantID = 324, spellID = 8686,  reqLevel = 28, reqSkill = 65,  reagents = "2x Dust of Decay, 1x Leaded Vial" },
-            { rank = 3, roman = "III", name = "Instant Poison III", itemID = 8926,  enchantID = 325, spellID = 8688,  reqLevel = 36, reqSkill = 120, reagents = "1x Dust of Deterioration, 1x Leaded Vial" },
-            { rank = 4, roman = "IV",  name = "Instant Poison IV",  itemID = 8927,  enchantID = 623, spellID = 11338, reqLevel = 44, reqSkill = 175, reagents = "2x Dust of Deterioration, 1x Leaded Vial" },
-            { rank = 5, roman = "V",   name = "Instant Poison V",   itemID = 8928,  enchantID = 624, spellID = 11339, reqLevel = 52, reqSkill = 225, reagents = "3x Dust of Deterioration, 1x Crystal Vial" },
-            { rank = 6, roman = "VI",  name = "Instant Poison VI",  itemID = 8932,  enchantID = 625, spellID = 11340, reqLevel = 60, reqSkill = 275, reagents = "4x Dust of Deterioration, 1x Crystal Vial" },
+            { rank = 1, roman = "I",   name = "Instant Poison",     itemID = 6947,  enchantID = 323, spellIDs = { 8681, 8679 },  reqLevel = 20, reqSkill = 1,   reagents = "1x Dust of Decay, 1x Empty Vial" },
+            { rank = 2, roman = "II",  name = "Instant Poison II",  itemID = 6949,  enchantID = 324, spellIDs = { 8686, 8685 },  reqLevel = 28, reqSkill = 65,  reagents = "2x Dust of Decay, 1x Leaded Vial" },
+            { rank = 3, roman = "III", name = "Instant Poison III", itemID = 6950,  enchantID = 325, spellIDs = { 8691, 8688 },  reqLevel = 36, reqSkill = 120, reagents = "1x Dust of Deterioration, 1x Leaded Vial" },
+            { rank = 4, roman = "IV",  name = "Instant Poison IV",  itemID = 8926,  enchantID = 623, spellIDs = { 11341, 11338 },reqLevel = 44, reqSkill = 175, reagents = "2x Dust of Deterioration, 1x Leaded Vial" },
+            { rank = 5, roman = "V",   name = "Instant Poison V",   itemID = 8927,  enchantID = 624, spellIDs = { 11342, 11339 },reqLevel = 52, reqSkill = 225, reagents = "3x Dust of Deterioration, 1x Crystal Vial" },
+            { rank = 6, roman = "VI",  name = "Instant Poison VI",  itemID = 8928,  enchantID = 625, spellIDs = { 11343, 11340 },reqLevel = 60, reqSkill = 275, reagents = "4x Dust of Deterioration, 1x Crystal Vial" },
         },
     },
     {
@@ -58,11 +58,11 @@ D.POISON_FAMILIES = {
         color = { 0.65, 0.90, 0.25 },
         hex = "|cffa6e640",
         ranks = {
-            { rank = 1, roman = "I",  name = "Deadly Poison",    itemID = 2892,  enchantID = 7,    spellID = 2835,  reqLevel = 30, reqSkill = 80,  reagents = "1x Deathweed, 1x Leaded Vial" },
-            { rank = 2, roman = "II", name = "Deadly Poison II", itemID = 8984,  enchantID = 8,    spellID = 2837,  reqLevel = 38, reqSkill = 135, reagents = "2x Deathweed, 1x Leaded Vial" },
-            { rank = 3, roman = "III",name = "Deadly Poison III",itemID = 8985,  enchantID = 626,  spellID = 11355, reqLevel = 46, reqSkill = 190, reagents = "3x Deathweed, 1x Crystal Vial" },
-            { rank = 4, roman = "IV", name = "Deadly Poison IV", itemID = 20844, enchantID = 627,  spellID = 11356, reqLevel = 54, reqSkill = 245, reagents = "5x Deathweed, 1x Crystal Vial" },
-            { rank = 5, roman = "V",  name = "Deadly Poison V",  itemID = 22054, enchantID = 2630, spellID = 25347, reqLevel = 60, reqSkill = 300, reagents = "7x Deathweed, 1x Crystal Vial (AQ20 Manual / Trainer)" },
+            { rank = 1, roman = "I",  name = "Deadly Poison",    itemID = 2892,  enchantID = 7,    spellIDs = { 2835, 2823 },   reqLevel = 30, reqSkill = 80,  reagents = "1x Deathweed, 1x Leaded Vial" },
+            { rank = 2, roman = "II", name = "Deadly Poison II", itemID = 2893,  enchantID = 8,    spellIDs = { 2837, 2824 },   reqLevel = 38, reqSkill = 135, reagents = "2x Deathweed, 1x Leaded Vial" },
+            { rank = 3, roman = "III",name = "Deadly Poison III",itemID = 8984,  enchantID = 626,  spellIDs = { 11357, 11355 }, reqLevel = 46, reqSkill = 190, reagents = "3x Deathweed, 1x Crystal Vial" },
+            { rank = 4, roman = "IV", name = "Deadly Poison IV", itemID = 8985,  enchantID = 627,  spellIDs = { 11358, 11356 }, reqLevel = 54, reqSkill = 245, reagents = "5x Deathweed, 1x Crystal Vial" },
+            { rank = 5, roman = "V",  name = "Deadly Poison V",  itemID = 20844, enchantID = 2630, spellIDs = { 25347, 25351 }, reqLevel = 60, reqSkill = 300, reagents = "7x Deathweed, 1x Crystal Vial (AQ20 Manual / Trainer)" },
         },
     },
     {
@@ -75,8 +75,8 @@ D.POISON_FAMILIES = {
         color = { 0.30, 0.78, 0.95 },
         hex = "|cff4dc7f2",
         ranks = {
-            { rank = 1, roman = "I",  name = "Crippling Poison",    itemID = 3775, enchantID = 22,  spellID = 3420,  reqLevel = 20, reqSkill = 1,   reagents = "1x Essence of Pain, 1x Empty Vial" },
-            { rank = 2, roman = "II", name = "Crippling Poison II", itemID = 3776, enchantID = 603, spellID = 11401, reqLevel = 50, reqSkill = 215, reagents = "3x Essence of Agony, 1x Crystal Vial" },
+            { rank = 1, roman = "I",  name = "Crippling Poison",    itemID = 3775, enchantID = 22,  spellIDs = { 3420, 3408 },   reqLevel = 20, reqSkill = 1,   reagents = "1x Essence of Pain, 1x Empty Vial" },
+            { rank = 2, roman = "II", name = "Crippling Poison II", itemID = 3776, enchantID = 603, spellIDs = { 11400, 11202 }, reqLevel = 50, reqSkill = 215, reagents = "3x Essence of Agony, 1x Crystal Vial" },
         },
     },
     {
@@ -89,9 +89,9 @@ D.POISON_FAMILIES = {
         color = { 0.74, 0.52, 0.98 },
         hex = "|cffbd85fa",
         ranks = {
-            { rank = 1, roman = "I",   name = "Mind-numbing Poison",     itemID = 9186, enchantID = 35,  spellID = 5763,  altSpellID = 5760, reqLevel = 24, reqSkill = 35,  reagents = "1x Dust of Decay, 1x Essence of Pain, 1x Empty Vial" },
-            { rank = 2, roman = "II",  name = "Mind-numbing Poison II",  itemID = 9187, enchantID = 23,  spellID = 8693,  reqLevel = 38, reqSkill = 135, reagents = "2x Dust of Decay, 2x Essence of Pain, 1x Leaded Vial" },
-            { rank = 3, roman = "III", name = "Mind-numbing Poison III", itemID = 9188, enchantID = 643, spellID = 11400, reqLevel = 52, reqSkill = 230, reagents = "2x Dust of Deterioration, 2x Essence of Agony, 1x Crystal Vial" },
+            { rank = 1, roman = "I",   name = "Mind-numbing Poison",     itemID = 5237, enchantID = 35,  spellIDs = { 5763, 5760, 5761 },  reqLevel = 24, reqSkill = 35,  reagents = "1x Dust of Decay, 1x Essence of Pain, 1x Empty Vial" },
+            { rank = 2, roman = "II",  name = "Mind-numbing Poison II",  itemID = 6951, enchantID = 23,  spellIDs = { 8694, 8693, 8692 },  reqLevel = 38, reqSkill = 135, reagents = "2x Dust of Decay, 2x Essence of Pain, 1x Leaded Vial" },
+            { rank = 3, roman = "III", name = "Mind-numbing Poison III", itemID = 9186, enchantID = 643, spellIDs = { 11401, 11398, 11399 },reqLevel = 52, reqSkill = 230, reagents = "2x Dust of Deterioration, 2x Essence of Agony, 1x Crystal Vial" },
         },
     },
     {
@@ -104,10 +104,10 @@ D.POISON_FAMILIES = {
         color = { 0.95, 0.42, 0.42 },
         hex = "|cfff26b6b",
         ranks = {
-            { rank = 1, roman = "I",   name = "Wound Poison",     itemID = 10918, enchantID = 703, spellID = 13220, altSpellID = 13218, reqLevel = 32, reqSkill = 95,  reagents = "1x Essence of Pain, 1x Deathweed, 1x Leaded Vial" },
-            { rank = 2, roman = "II",  name = "Wound Poison II",  itemID = 10920, enchantID = 704, spellID = 13228, reqLevel = 40, reqSkill = 150, reagents = "1x Essence of Pain, 2x Deathweed, 1x Leaded Vial" },
-            { rank = 3, roman = "III", name = "Wound Poison III", itemID = 10921, enchantID = 705, spellID = 13229, reqLevel = 48, reqSkill = 205, reagents = "1x Essence of Agony, 2x Deathweed, 1x Crystal Vial" },
-            { rank = 4, roman = "IV",  name = "Wound Poison IV",  itemID = 10922, enchantID = 706, spellID = 13230, reqLevel = 56, reqSkill = 260, reagents = "2x Essence of Agony, 2x Deathweed, 1x Crystal Vial" },
+            { rank = 1, roman = "I",   name = "Wound Poison",     itemID = 10918, enchantID = 703, spellIDs = { 13220, 13218, 13219 }, reqLevel = 32, reqSkill = 95,  reagents = "1x Essence of Pain, 1x Deathweed, 1x Leaded Vial" },
+            { rank = 2, roman = "II",  name = "Wound Poison II",  itemID = 10920, enchantID = 704, spellIDs = { 13228, 13225, 13222 }, reqLevel = 40, reqSkill = 150, reagents = "1x Essence of Pain, 2x Deathweed, 1x Leaded Vial" },
+            { rank = 3, roman = "III", name = "Wound Poison III", itemID = 10921, enchantID = 705, spellIDs = { 13229, 13226, 13223 }, reqLevel = 48, reqSkill = 205, reagents = "1x Essence of Agony, 2x Deathweed, 1x Crystal Vial" },
+            { rank = 4, roman = "IV",  name = "Wound Poison IV",  itemID = 10922, enchantID = 706, spellIDs = { 13230, 13227, 13224 }, reqLevel = 56, reqSkill = 260, reagents = "2x Essence of Agony, 2x Deathweed, 1x Crystal Vial" },
         },
     },
 }
@@ -128,15 +128,17 @@ for _, fam in ipairs(D.POISON_FAMILIES) do
         r.icon = fam.icon
         r.color = fam.color
         r.hex = fam.hex
+        r.spellID = r.spellIDs and r.spellIDs[1] or r.spellID
         D.BY_ITEM_ID[r.itemID] = r
         if r.enchantID then
             D.BY_ENCHANT_ID[r.enchantID] = r
         end
-        if r.spellID then
+        if r.spellIDs then
+            for _, sid in ipairs(r.spellIDs) do
+                D.BY_SPELL_ID[sid] = r
+            end
+        elseif r.spellID then
             D.BY_SPELL_ID[r.spellID] = r
-        end
-        if r.altSpellID then
-            D.BY_SPELL_ID[r.altSpellID] = r
         end
         D.BY_NAME[r.name:lower()] = r
     end

@@ -39,7 +39,10 @@ local DEFAULT_DB = {
     minimapHidden = false,
 }
 
+local CHAR_SCHEMA_VERSION = 2
+
 local DEFAULT_CHAR_DB = {
+    schemaVersion = CHAR_SCHEMA_VERSION,
     selectedMH = nil, -- itemID
     selectedOH = nil, -- itemID
     learnedPoisons = {}, -- [itemID] = true
@@ -62,7 +65,8 @@ VC.state = {
     lockpickingUnlocked = false,
     lockpickingSkill = 0,
     lockpickingMaxSkill = 0,
-    bagCounts = {},        -- [itemID] = count
+    bagCounts = {},        -- [canonicalItemID] = count
+    resolvedItemIDs = {},  -- [canonicalItemID] = actual bag itemID (handles custom Forever IDs)
     bestByFamily = {},     -- [familyKey] = rankEntry (highest rank currently in bags)
     totalPoisonsInBags = 0,
     weapons = {
@@ -189,10 +193,21 @@ function VC:ScanUnlockedPoisons()
     if not VenomcraftCharDB then return end
     local learned = VenomcraftCharDB.learnedPoisons
 
-    -- Layer 1: Spellbook checks for every poison craft spell ID
+    -- Layer 1: Spellbook checks for every poison craft/recipe spell ID
     for _, fam in ipairs(D.POISON_FAMILIES) do
         for _, r in ipairs(fam.ranks) do
-            if C.IsSpellKnown(r.spellID) or (r.altSpellID and C.IsSpellKnown(r.altSpellID)) then
+            local known = false
+            if r.spellIDs then
+                for _, sid in ipairs(r.spellIDs) do
+                    if C.IsSpellKnown(sid) then
+                        known = true
+                        break
+                    end
+                end
+            elseif r.spellID and C.IsSpellKnown(r.spellID) then
+                known = true
+            end
+            if known then
                 learned[r.itemID] = true
                 self.state.poisonsUnlocked = true
             end
@@ -329,28 +344,70 @@ function VC:GetUnlockCounts()
     return unlocked, trainable, total
 end
 
--- Scan player bags for all Rogue poisons
+-- Return the actual in-bag itemID to use in /use macros (supports custom Forever itemID variants)
+function VC:GetUsableItemID(canonicalItemID)
+    if not canonicalItemID then return nil end
+    return (self.state.resolvedItemIDs and self.state.resolvedItemIDs[canonicalItemID]) or canonicalItemID
+end
+
+-- Scan player bags for all Rogue poisons (by exact itemID AND by item name fallback)
 function VC:ScanBags()
     local s = self.state
     local counts = {}
+    local resolved = {}
     local bestByFamily = {}
     local total = 0
 
+    local maxBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
+    for bag = 0, maxBag do
+        local numSlots = C.GetContainerNumSlots(bag)
+        for slot = 1, numSlots do
+            local bagItemID = C.GetContainerItemID(bag, slot)
+            if bagItemID then
+                local entry = D.BY_ITEM_ID[bagItemID]
+                if not entry then
+                    local itemName = C.GetItemName(bagItemID)
+                    if itemName then
+                        entry = D.BY_NAME[itemName:lower()]
+                    end
+                end
+                if entry then
+                    local stack = C.GetContainerItemStackCount(bag, slot)
+                    if stack <= 0 then stack = 1 end
+                    counts[entry.itemID] = (counts[entry.itemID] or 0) + stack
+                    resolved[entry.itemID] = bagItemID
+                end
+            end
+        end
+    end
+
+    -- Fallback check via GetItemCount in case any canonical item was missed
     for _, fam in ipairs(D.POISON_FAMILIES) do
         for _, r in ipairs(fam.ranks) do
-            local count = C.GetItemCount(r.itemID, false, false)
+            if not counts[r.itemID] then
+                local c = C.GetItemCount(r.itemID, false, false)
+                if c > 0 then
+                    counts[r.itemID] = c
+                    resolved[r.itemID] = r.itemID
+                end
+            end
+            local count = counts[r.itemID] or 0
             if count > 0 then
-                counts[r.itemID] = count
                 total = total + count
                 local currentBest = bestByFamily[fam.key]
                 if not currentBest or r.rank > currentBest.rank then
                     bestByFamily[fam.key] = r
+                end
+                -- If player has unlocked Poisons and owns this poison at their level, mark it unlocked
+                if s.poisonsUnlocked and s.level >= r.reqLevel then
+                    self:MarkPoisonLearned(r)
                 end
             end
         end
     end
 
     s.bagCounts = counts
+    s.resolvedItemIDs = resolved
     s.bestByFamily = bestByFamily
     s.totalPoisonsInBags = total
 
@@ -380,6 +437,7 @@ function VC:EnsureSelectedPoisons()
     for _, field in ipairs({ "selectedMH", "selectedOH" }) do
         local currentID = VenomcraftCharDB[field]
         local currentEntry = currentID and D.BY_ITEM_ID[currentID]
+        local currentCount = currentID and (self.state.bagCounts[currentID] or 0) or 0
 
         if not currentEntry then
             local pick = self:GetBestAvailablePoison(field == "selectedMH" and "INSTANT" or "DEADLY")
@@ -389,7 +447,7 @@ function VC:EnsureSelectedPoisons()
             end
         elseif db.autoUpgradeRank then
             local famBest = self.state.bestByFamily[currentEntry.familyKey]
-            if famBest and famBest.rank > currentEntry.rank then
+            if famBest and (famBest.rank > currentEntry.rank or (currentCount == 0 and famBest.itemID ~= currentEntry.itemID)) then
                 VenomcraftCharDB[field] = famBest.itemID
             end
         end
@@ -685,7 +743,16 @@ end
 eventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
         VenomcraftDB = CopyDefaults(VenomcraftDB, DEFAULT_DB)
+        local prevSchema = type(VenomcraftCharDB) == "table" and (VenomcraftCharDB.schemaVersion or 1) or CHAR_SCHEMA_VERSION
         VenomcraftCharDB = CopyDefaults(VenomcraftCharDB, DEFAULT_CHAR_DB)
+
+        -- Migrate pre-v1.0.1 character data after fixing shifted Instant/Deadly/Mind-numbing item IDs
+        if prevSchema < CHAR_SCHEMA_VERSION then
+            VenomcraftCharDB.learnedPoisons = {}
+            VenomcraftCharDB.selectedMH = nil
+            VenomcraftCharDB.selectedOH = nil
+            VenomcraftCharDB.schemaVersion = CHAR_SCHEMA_VERSION
+        end
 
         SLASH_VENOMCRAFT1 = "/vc"
         SLASH_VENOMCRAFT2 = "/venomcraft"

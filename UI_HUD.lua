@@ -94,9 +94,10 @@ local function ApplySecurePoisonAttribute(btn, itemID, slotID)
         return
     end
     local count = itemID and (VC.state.bagCounts[itemID] or 0) or 0
-    if itemID and count > 0 and slotID then
+    local usableID = itemID and VC:GetUsableItemID(itemID)
+    if usableID and count > 0 and slotID then
         btn:SetAttribute("type1", "macro")
-        btn:SetAttribute("macrotext1", string.format("/use item:%d\n/use %d", itemID, slotID))
+        btn:SetAttribute("macrotext1", string.format("/use item:%d\n/use %d", usableID, slotID))
     else
         btn:SetAttribute("type1", nil)
         btn:SetAttribute("macrotext1", nil)
