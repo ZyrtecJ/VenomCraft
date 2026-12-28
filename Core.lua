@@ -691,6 +691,23 @@ function VC:HandleSlashCommand(msg)
         self.state.testAlertUntil = GetTime() + 6
         self:Print("Previewing Dry Blade alert banner for 6 seconds...")
         self:FireCallback("STATE_UPDATED")
+    elseif cmd == "debug" then
+        local enc = C.GetWeaponEnchantState()
+        self:Print("Weapon Debug:")
+        for _, info in ipairs({ { key = "mh", slot = 16, e = enc.mh }, { key = "oh", slot = 17, e = enc.oh } }) do
+            local isP, hasI, itemID, _, subType = C.IsWeaponEquipped(info.slot)
+            local classID, subClassID
+            if itemID then
+                local _, _, _, _, _, cID, scID = C.GetItemInfoInstant(itemID)
+                classID, subClassID = cID, scID
+            end
+            local tipLine = C.ScanWeaponTooltipForPoison(info.slot)
+            local w = self.state.weapons[info.key]
+            self:Print(string.format("  %s: item=%s class=%s/%s (%s) poisonable=%s | encHas=%s encID=%s exp=%d | tip=%s | status=%s",
+                info.key:upper(), tostring(itemID), tostring(classID), tostring(subClassID), tostring(subType),
+                tostring(isP), tostring(info.e.has), tostring(info.e.enchantID), info.e.expirationMs or 0,
+                tostring(tipLine), tostring(w.status)))
+        end
     elseif cmd == "status" then
         local s = self.state
         local unlocked, trainable, total = self:GetUnlockCounts()

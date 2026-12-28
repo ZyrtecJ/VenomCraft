@@ -172,11 +172,11 @@ end
 -- Weapon Enchant Parsing (handles both 8-return modern and 6-return legacy signatures)
 function C.GetWeaponEnchantState()
     local r1, r2, r3, r4, r5, r6, r7, r8 = GetWeaponEnchantInfo()
-    -- Modern / Retail / Forever returns:
+    -- Modern / Retail / Forever returns booleans + enchantIDs:
     -- hasMH, expMH, chargesMH, enchantIDMH, hasOH, expOH, chargesOH, enchantIDOH
-    -- Legacy returns:
+    -- Legacy 1.12 returns 1/nil without enchantIDs:
     -- hasMH, expMH, chargesMH, hasOH, expOH, chargesOH
-    local isModern = (type(r5) == "boolean") or (r7 ~= nil) or (r8 ~= nil) or (type(r4) == "number" and r4 > 1)
+    local isModern = (type(r1) == "boolean") or (type(r5) == "boolean") or (r7 ~= nil) or (r8 ~= nil) or (type(r4) == "number" and r4 > 1)
     if isModern then
         return {
             mh = {
@@ -221,15 +221,40 @@ local function GetScanTooltip()
     return scanTooltip
 end
 
--- Returns matched poison text line (e.g., "Instant Poison IV (24 min)") or nil
+-- Verify a tooltip line is an actual temporary weapon poison buff
+-- (e.g. "Instant Poison III (28 min)" or "Deadly Poison II (45 sec)")
+-- and NOT a weapon's own name, "Chance on hit: Poisons...", "Equip:", or "Use:" text!
+local function IsTemporaryPoisonLine(text)
+    if not text or not text:find("Poison") then
+        return false
+    end
+    -- Reject proc, equip, use, requirement, set bonus, and flavor-quote lines
+    if text:match("^Chance on hit:")
+        or text:match("^Equip:")
+        or text:match("^Use:")
+        or text:match("^Set:")
+        or text:match("^Requires ")
+        or text:match("^\"") then
+        return false
+    end
+    -- Temporary weapon poisons always appear as "<Poison Name> (<duration/charges>)"
+    -- e.g. "Instant Poison III (24 min)", "Deadly Poison (52 sec)", "Crippling Poison (80 charges)"
+    if text:match("^[^:]+Poison[^:]*%(%d+") then
+        return true
+    end
+    return false
+end
+
+-- Returns matched temporary poison line (e.g., "Instant Poison IV (24 min)") or nil
 function C.ScanWeaponTooltipForPoison(slotID)
     -- Preferred modern API: C_TooltipInfo.GetInventoryItem
     if C_TooltipInfo and C_TooltipInfo.GetInventoryItem then
         local ok, data = pcall(C_TooltipInfo.GetInventoryItem, "player", slotID)
         if ok and data and data.lines then
-            for _, line in ipairs(data.lines) do
-                local text = C.SafeString(line.leftText)
-                if text and text:find("Poison") then
+            for i = 2, #data.lines do
+                local line = data.lines[i]
+                local text = line and C.SafeString(line.leftText)
+                if IsTemporaryPoisonLine(text) then
                     return text
                 end
             end
@@ -247,7 +272,7 @@ function C.ScanWeaponTooltipForPoison(slotID)
         local fs = _G["VenomcraftScanTooltipTextLeft" .. i]
         if fs then
             local text = C.SafeString(fs:GetText())
-            if text and text:find("Poison") then
+            if IsTemporaryPoisonLine(text) then
                 return text
             end
         end
