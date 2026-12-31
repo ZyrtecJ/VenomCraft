@@ -503,10 +503,45 @@ local function CreateHUDFrame()
     hudFrame:SetScale(VenomcraftDB.hudScale or 1.0)
 end
 
--- Build the Blizzard-Styled Missing-Poison Alert Banner (with standard UIPanelButtonTemplate Coat button)
+-- Helper to create a dedicated, permanent secure Coat button for MH (16) or OH (17)
+local function CreateAlertCoatButton(parent, name, handKey, slotID, labelText)
+    local btn = CreateFrame("Button", name, parent, "SecureActionButtonTemplate,UIPanelButtonTemplate")
+    btn:SetSize(70, 24)
+    btn:SetAttribute("useOnKeyDown", false)
+    btn:RegisterForClicks("LeftButtonUp")
+    btn:SetText(labelText)
+    btn.handKey = handKey
+    btn.slotID = slotID
+
+    btn:SetScript("PostClick", function(self)
+        if not self.hasVial then
+            VC:FireCallback("OPEN_CODEX_TAB", 1)
+        end
+    end)
+
+    btn:SetScript("OnEnter", function(self)
+        local selID = (self.handKey == "mh") and VenomcraftCharDB.selectedMH or VenomcraftCharDB.selectedOH
+        local selEntry = selID and D.BY_ITEM_ID[selID]
+        local selCount = selID and (VC.state.bagCounts[selID] or 0) or 0
+        local handName = (self.handKey == "mh") and "Main Hand" or "Off Hand"
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Coat " .. handName, 1, 0.82, 0)
+        if selEntry and selCount > 0 then
+            GameTooltip:AddLine(string.format("%s (%d in bags)", selEntry.name, selCount), 0.25, 0.90, 0.35)
+        else
+            GameTooltip:AddLine("No selected poison in bags — click to open Codex.", 0.95, 0.45, 0.25)
+        end
+        GameTooltip:Show()
+    end)
+    btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    return btn
+end
+
+-- Build the Blizzard-Styled Missing-Poison Alert Banner (dedicated combat-safe MH & OH buttons)
 local function CreateAlertBanner()
     alertFrame = CreateFrame("Frame", "VenomcraftAlertBanner", UIParent, C.BACKDROP_TEMPLATE)
-    alertFrame:SetSize(412, 52)
+    alertFrame:SetSize(458, 52)
     alertFrame:SetFrameStrata("HIGH")
     alertFrame:SetClampedToScreen(true)
     alertFrame:EnableMouse(true)
@@ -531,25 +566,18 @@ local function CreateAlertBanner()
     iconHolder.icon:SetTexture("Interface\\Icons\\Trade_BrewPoison")
     alertFrame.icon = iconHolder.icon
 
-    -- Standard Blizzard crimson-gold button (SecureActionButtonTemplate + UIPanelButtonTemplate)
-    local coatBtn = CreateFrame("Button", "VenomcraftAlertCoatBtn", alertFrame, "SecureActionButtonTemplate,UIPanelButtonTemplate")
-    coatBtn:SetSize(88, 24)
-    coatBtn:SetPoint("RIGHT", -12, 0)
-    coatBtn:SetAttribute("useOnKeyDown", false)
-    coatBtn:RegisterForClicks("LeftButtonUp")
-    coatBtn:SetText("Coat MH")
+    -- Two dedicated permanent secure buttons (never swap slot 16/17 attributes during combat!)
+    local coatOHBtn = CreateAlertCoatButton(alertFrame, "VenomcraftAlertCoatOHBtn", "oh", 17, "Coat OH")
+    coatOHBtn:SetPoint("RIGHT", -10, 0)
+    alertFrame.coatOHBtn = coatOHBtn
 
-    coatBtn:SetScript("PostClick", function(self)
-        if not self.hasVial then
-            VC:FireCallback("OPEN_CODEX_TAB", 1)
-        end
-    end)
-
-    alertFrame.coatBtn = coatBtn
+    local coatMHBtn = CreateAlertCoatButton(alertFrame, "VenomcraftAlertCoatMHBtn", "mh", 16, "Coat MH")
+    coatMHBtn:SetPoint("RIGHT", coatOHBtn, "LEFT", -4, 0)
+    alertFrame.coatMHBtn = coatMHBtn
 
     local title = alertFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", iconHolder, "TOPRIGHT", 10, -1)
-    title:SetPoint("RIGHT", coatBtn, "LEFT", -10, 0)
+    title:SetPoint("RIGHT", coatMHBtn, "LEFT", -10, 0)
     title:SetJustifyH("LEFT")
     title:SetWordWrap(false)
     title:SetText("Missing Weapon Poison")
@@ -557,7 +585,7 @@ local function CreateAlertBanner()
 
     local sub = alertFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
-    sub:SetPoint("RIGHT", coatBtn, "LEFT", -10, 0)
+    sub:SetPoint("RIGHT", coatMHBtn, "LEFT", -10, 0)
     sub:SetJustifyH("LEFT")
     sub:SetWordWrap(false)
     sub:SetText("Your blade is uncoated")
@@ -762,11 +790,25 @@ local function RefreshWeaponCard(card)
     end
 end
 
--- Update Alert Banner visibility, text, and 1-click coat target
+-- Update Alert Banner visibility, text, and pre-armed dedicated MH / OH secure buttons
 local function RefreshAlertBanner()
     if not alertFrame then return end
     local s = VC.state
     local db = VenomcraftDB
+
+    -- Always pre-arm BOTH dedicated secure buttons out of combat (even while hidden!)
+    -- so slot 16 (MH) and slot 17 (OH) always work reliably in combat without attribute swaps.
+    local mhSelID = VenomcraftCharDB.selectedMH
+    local ohSelID = VenomcraftCharDB.selectedOH
+    local mhCount = mhSelID and (s.bagCounts[mhSelID] or 0) or 0
+    local ohCount = ohSelID and (s.bagCounts[ohSelID] or 0) or 0
+    local mhEntry = mhSelID and D.BY_ITEM_ID[mhSelID]
+    local ohEntry = ohSelID and D.BY_ITEM_ID[ohSelID]
+
+    alertFrame.coatMHBtn.hasVial = (mhCount > 0)
+    alertFrame.coatOHBtn.hasVial = (ohCount > 0)
+    ApplySecurePoisonAttribute(alertFrame.coatMHBtn, mhSelID, 16)
+    ApplySecurePoisonAttribute(alertFrame.coatOHBtn, ohSelID, 17)
 
     local isTest = (s.testAlertUntil and GetTime() < s.testAlertUntil)
     local suppressed = (db.suppressInRested and IsResting and IsResting()) or C.IsOnFlightPath()
@@ -786,40 +828,30 @@ local function RefreshAlertBanner()
     local mhMissing = (s.weapons.mh.status == "MISSING")
     local ohMissing = (s.weapons.oh.status == "MISSING")
 
-    local targetHand = "mh"
-    local targetSlot = 16
     if isTest and s.missingCount == 0 then
         alertFrame.title:SetText("Missing Poison Alert (Preview)")
-        alertFrame.sub:SetText("Your equipped weapons are missing poison.")
+        alertFrame.sub:SetText("Click Coat MH or Coat OH to apply poisons.")
     elseif mhMissing and ohMissing then
         alertFrame.title:SetText("Both Weapons Missing Poison")
-        alertFrame.sub:SetText("Click Coat MH, then click again for Off Hand.")
-        targetHand = "mh"
-        targetSlot = 16
+        alertFrame.sub:SetText("Click Coat MH or Coat OH to coat blades.")
     elseif mhMissing then
         alertFrame.title:SetText("Main Hand Missing Poison")
         alertFrame.sub:SetText("Your primary weapon has no active poison.")
-        targetHand = "mh"
-        targetSlot = 16
     elseif ohMissing then
         alertFrame.title:SetText("Off Hand Missing Poison")
         alertFrame.sub:SetText("Your off-hand weapon has no active poison.")
-        targetHand = "oh"
-        targetSlot = 17
     end
 
-    local selID = (targetHand == "mh") and VenomcraftCharDB.selectedMH or VenomcraftCharDB.selectedOH
-    local selCount = selID and (s.bagCounts[selID] or 0) or 0
-    local selEntry = selID and D.BY_ITEM_ID[selID]
+    -- Highlight whichever hand(s) need poison; softly dim already-coated hands (combat-safe)
+    alertFrame.coatMHBtn:SetText(mhCount > 0 and "Coat MH" or "Codex")
+    alertFrame.coatOHBtn:SetText(ohCount > 0 and "Coat OH" or "Codex")
+    alertFrame.coatMHBtn:SetAlpha((mhMissing or isTest) and 1.0 or 0.45)
+    alertFrame.coatOHBtn:SetAlpha((ohMissing or isTest) and 1.0 or 0.45)
 
-    alertFrame.coatBtn.hasVial = (selCount > 0)
-    ApplySecurePoisonAttribute(alertFrame.coatBtn, selID, targetSlot)
-
-    if selEntry and selCount > 0 then
-        alertFrame.coatBtn:SetText("Coat " .. (targetHand == "mh" and "MH" or "OH"))
-        alertFrame.icon:SetTexture(C.GetItemIconByID(selEntry.itemID) or selEntry.icon)
+    local iconEntry = (ohMissing and not mhMissing) and ohEntry or (mhEntry or ohEntry)
+    if iconEntry then
+        alertFrame.icon:SetTexture(C.GetItemIconByID(iconEntry.itemID) or iconEntry.icon)
     else
-        alertFrame.coatBtn:SetText("Open Codex")
         alertFrame.icon:SetTexture("Interface\\Icons\\Trade_BrewPoison")
     end
 end
